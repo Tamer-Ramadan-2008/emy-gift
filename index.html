@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إلى إيمان مهندستي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f0f4f8;
+            position: relative;
+        }
+
+        /* خلفية كلية الهندسة */
+        .bg-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1562774053-701939374585?q=80&w=1920&auto=format&fit=crop'); 
+            background-size: cover;
+            background-position: center;
+            filter: brightness(0.5); 
+            z-index: -2;
+        }
+
+        /* --- شاشة الدخول --- */
+        #login-screen {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 50, 100, 0.5);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            z-index: 100;
+            border-top: 5px solid #003366;
+            transition: transform 0.3s;
+        }
+
+        #login-screen h2 {
+            color: #003366;
+            margin-bottom: 20px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 900;
+        }
+
+        .input-group { margin-bottom: 15px; text-align: right; }
+        .input-group label { display: block; margin-bottom: 5px; color: #333; font-weight: bold; }
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-family: 'Tajawal', sans-serif;
+            outline: none;
+        }
+        .input-group input:focus { border-color: #003366; }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #003366;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .login-btn:hover { background: #004d99; }
+        .error-msg { color: #d9534f; margin-top: 10px; display: none; font-size: 0.9rem; }
+
+        /* --- الصفحة الرئيسية --- */
+        #main-content {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .floating-shape {
+            position: absolute;
+            opacity: 0.6;
+            animation: floatUp linear infinite;
+            z-index: 1;
+            font-size: 24px;
+        }
+
+        @keyframes floatUp {
+            from { transform: translateY(110vh) rotate(0deg); }
+            to { transform: translateY(-10vh) rotate(360deg); }
+        }
+
+        .gift-container {
+            position: relative;
+            cursor: pointer;
+            z-index: 20;
+            animation: bounce 2s infinite;
+        }
+
+        .gift-box {
+            font-size: 100px;
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.3));
+            transition: transform 0.5s;
+        }
+
+        .gift-container:hover .gift-box {
+            transform: scale(1.1);
+        }
+
+        .click-hint {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            white-space: nowrap;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .message-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); /* غمقت الخلفية شوية عشان التركيز */
+            z-index: 30;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            animation: fadeIn 0.5s;
+        }
+
+        .message-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+            border: 4px solid #003366;
+            box-shadow: 0 0 30px rgba(0, 51, 102, 0.5);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .message-content h3 {
+            color: #003366;
+            margin-bottom: 15px;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .message-content p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .close-btn {
+            margin-top: 20px;
+            padding: 8px 20px;
+            background: #d9534f;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        /* أيقونة الموسيقى الصغيرة */
+        .music-icon {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            font-size: 24px;
+            z-index: 40;
+            animation: spin 4s linear infinite;
+            cursor: pointer;
+            background: rgba(0,0,0,0.5);
+            padding: 10px;
+            border-radius: 50%;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <!-- عنصر الصوت (مخفي) -->
+    <!-- ملاحظة: الرابط ده لأغنية مابلاش من مصدر عام، لو وقف شغله لازم تحط ملف الأغنية جنب الملف -->
+    <audio id="bgMusic" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+        متصفحك لا يدعم تشغيل الصوت.
+    </audio>
+
+    <!-- الخلفية -->
+    <div class="bg-image"></div>
+
+    <!-- أيقونة الموسيقى تظهر بعد الدخول -->
+    <div class="music-icon" id="musicIcon" style="display: none;" onclick="toggleMusic()">🎵</div>
+
+    <!-- شاشة الدخول -->
+    <div id="login-screen">
+        <h2>بوابة مهندسي البترول 🔧</h2>
+        <div class="input-group">
+            <label>اسم المهندسة</label>
+            <input type="text" id="username" placeholder="اكتبي اسمك هنا">
+        </div>
+        <div class="input-group">
+            <label>كود الدخول</label>
+            <input type="password" id="password" placeholder="****">
+        </div>
+        <button class="login-btn" onclick="checkLogin()">دخول للموقع</button>
+        <p class="error-msg" id="error-msg">الكود غلط يا مهندسة! حاولي تاني 😅</p>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <div id="main-content">
+        <div class="gift-container" onclick="openGift()">
+            <div class="gift-box">🎁</div>
+            <div class="click-hint">اضغطي عشان تفتحي الهدية</div>
+        </div>
+    </div>
+
+    <!-- نافذة الرسالة -->
+    <div class="message-modal" id="messageModal" onclick="closeGift(event)">
+        <div class="message-content">
+            <h3>رسالة من قلب مهندس ليكي ❤️</h3>
+            <p>
+                " ازيك ي ايمو عامله اي وحشتيني اووي ووحشني كلامي معاكي وحشني ايمان اللي حبتها وكلامنا سوا عارف اني بتتبارد وبغلس وبعمل تقيل عليكي بس اتأكدي ان السبب الوحيد اللي بيخليني اكلمك هو اني بحبك "
+            </p>
+            <button class="close-btn" onclick="document.getElementById('messageModal').style.display='none'">إغلاق</button>
+        </div>
+    </div>
+
+    <script>
+        // رابط أغنية مابلاش (حمزة نمرة)
+        // ملاحظة: الروابط المباشرة للأغاني قد تتوقف مع الوقت. 
+        // الأفضل تحميل الأغنية وتسميتها song.mp3 ووضعها بجانب ملف index.html
+        // وتغيير السطر اللي تحت لـ src="song.mp3"
+        var musicSrc = "music.mp3"; 
+        
+        // لو الرابط فوق مش شغال، استخدم هذا الرابط البديل أو حمل الأغنية محلياً
+        // musicSrc = "مسار_الأغنية_محلياً.mp3";
+
+        var audio = new Audio(musicSrc);
+        audio.loop = true;
+        audio.volume = 0.5; // مستوى الصوت 50%
+
+        function checkLogin() {
+            var user = document.getElementById('username').value.trim();
+            var pass = document.getElementById('password').value.trim();
+            var errorMsg = document.getElementById('error-msg');
+            var loginScreen = document.getElementById('login-screen');
+            var mainContent = document.getElementById('main-content');
+            var musicIcon = document.getElementById('musicIcon');
+
+            if (user === "ايمان رشوان" && pass === "301") {
+                // تشغيل الموسيقى عند الضغط على دخول (حل مشكلة المتصفحات)
+                audio.play().catch(function(error) {
+                    console.log("تشغيل الموسيقى يحتاج تفاعل المستخدم: ", error);
+                });
+
+                loginScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loginScreen.style.display = 'none';
+                    mainContent.style.display = 'flex';
+                    musicIcon.style.display = 'block'; // إظهار أيقونة الموسيقى
+                    startEngineeringRain();
+                }, 500);
+            } else {
+                errorMsg.style.display = 'block';
+                loginScreen.style.animation = "shake 0.5s";
+                setTimeout(() => { loginScreen.style.animation = ""; }, 500);
+            }
+        }
+
+        function toggleMusic() {
+            if (audio.paused) {
+                audio.play();
+                document.getElementById('musicIcon').innerHTML = "🎵";
+            } else {
+                audio.pause();
+                document.getElementById('musicIcon').innerHTML = "🔇";
+            }
+        }
+
+        function openGift() {
+            document.getElementById('messageModal').style.display = 'flex';
+        }
+
+        function closeGift(e) {
+            if (e.target.id === 'messageModal') {
+                document.getElementById('messageModal').style.display = 'none';
+            }
+        }
+
+        function startEngineeringRain() {
+            const shapes = ['⚙️', '🛢️', '📐', '📏', '🔺', '🔵', '🏗️', '⛽'];
+            
+            setInterval(() => {
+                const el = document.createElement('div');
+                el.classList.add('floating-shape');
+                el.innerText = shapes[Math.floor(Math.random() * shapes.length)];
+                
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                el.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                
+                document.getElementById('main-content').appendChild(el);
+                setTimeout(() => { el.remove(); }, 7000);
+            }, 400);
+        }
+
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = `
+            @keyframes shake {
+                0% { transform: translateX(0); }
+                25% { transform: translateX(-10px); }
+                50% { transform: translateX(10px); }
+                75% { transform: translateX(-10px); }
+                100% { transform: translateX(0); }
+            }
+        `;
+        document.head.appendChild(styleSheet);
+    </script>
+</body>
+</html>
